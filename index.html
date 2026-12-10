@@ -116,14 +116,14 @@ body.night { filter:brightness(.55); }
 // ── SETTINGS (same sources as the main board) ──
 const TZ = "America/New_York";
 const WX_LAT = 41.7052, WX_LON = -86.2354;
-const GCAL_API_KEY = "AIzaSyDQeZzDXShJ0qi4bieN6V02lCvCzKqsGkI";
+// Calendars come from wilbur (/api/cal), which reads the secret iCal links. No key in this page.
 const CALENDARS = [
-  { id:"d80f4844ae8c2f869f660d6e6078b0f184451702d45fbbd2f3a66692f80c1f50@group.calendar.google.com", name:"Addie",  color:"#ff3366" },
-  { id:"jramaeker@gmail.com",                                                                       name:"Joey",   color:"#C99700" },
-  { id:"a53339bf3b5e37f4057d8f4a42b90ef80e5cad84eae80fabc97eaffc0589ad02@group.calendar.google.com", name:"House",  color:"#7c3aed" },
-  { id:"220e3efc2bf8ebcc0aa3969aa5d6917b7ddddabde6c1e5b01557dc9cf45253b7@group.calendar.google.com", name:"School", color:"#00b8d4" },
-  { id:"c9a812107a0db75640adc93b84b0529027d096a869e96f14a4bdfeee9558c6f5@group.calendar.google.com", name:"Fia",    color:"#e6c700" },
-  { id:"family11371226280449696764@group.calendar.google.com",                                       name:"Family", color:"#00c853" },
+  { name:"Addie",  color:"#ff3366" },
+  { name:"Joey",   color:"#C99700" },
+  { name:"House",  color:"#7c3aed" },
+  { name:"School", color:"#00b8d4" },
+  { name:"Fia",    color:"#e6c700" },
+  { name:"Family", color:"#00c853" },
 ];
 const ND_ID = "87";
 const ND_SCHEDULE = [
@@ -161,9 +161,8 @@ let events = [], weather = null, live = null, calOk = true;
 
 async function fetchCal(cal) {
   const start = midnight(new Date()), end = addDays(start, 1 + NEXT_DAYS + LATER_DAYS + 1);
-  const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events`
-    + `?key=${GCAL_API_KEY}&timeMin=${start.toISOString()}&timeMax=${end.toISOString()}`
-    + `&singleEvents=true&orderBy=startTime&maxResults=250&timeZone=${encodeURIComponent(TZ)}`;
+  const url = `/api/cal?name=${encodeURIComponent(cal.name)}`
+    + `&timeMin=${start.toISOString()}&timeMax=${end.toISOString()}`;
   const data = await fetch(url).then(r => r.json());
   if (!data.items) throw new Error(`${cal.name}: ${data.error?.message || "no items"}`);
   const out = [];
